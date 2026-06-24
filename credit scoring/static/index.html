@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Score Intelligence Portal</title>
+    <!-- Google Fonts Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Root Custom Properties for Sleek Colors */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #10b981; /* Emerald */
+            --accent-secondary: #06b6d4; /* Teal */
+            --accent-danger: #ef4444; /* Red */
+            --accent-warning: #f59e0b; /* Amber */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: #1e293b;
+            --input-border: rgba(255, 255, 255, 0.1);
+            --font-family: 'Outfit', sans-serif;
+            --transition-speed: 0.3s;
+        }
+
+        /* General Reset & Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            padding-bottom: 2rem;
+        }
+
+        /* Container Layout */
+        .app-container {
+            max-width: 1280px;
+            width: 95%;
+            margin: 2rem auto;
+            flex: 1;
+        }
+
+        /* Header Style */
+        .hero-banner {
+            background: linear-gradient(135deg, #1e1b4b, #0f172a, #020617);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Main Workspace split with Sidebar */
+        .workspace {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            align-self: start;
+        }
+
+        .sidebar-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-secondary);
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.05em;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--card-border);
+            margin: 1.5rem 0;
+        }
+
+        .sidebar-card {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .sidebar-card h4 {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-card ul {
+            list-style: none;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .sidebar-card li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .sidebar-card li span:first-child {
+            font-weight: 500;
+        }
+
+        .sidebar-card li span:last-child {
+            color: var(--text-main);
+        }
+
+        .sidebar-caption {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            display: block;
+        }
+
+        /* Tabs Interface */
+        .tabs-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-family);
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            position: relative;
+            transition: color var(--transition-speed);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-secondary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 3px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Layout */
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .form-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group input[type="number"],
+        .form-group select {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            color: var(--text-main);
+            font-family: var(--font-family);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+            width: 100%;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+        }
+
+        /* Slider Styles */
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .slider-val {
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        .slider-container input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--input-bg);
+            outline: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Submit Button Area */
+        .form-submit-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2.5rem;
+        }
+
+        .btn-submit {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: var(--font-family);
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 1rem 3rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+            transition: opacity var(--transition-speed), transform 0.1s, box-shadow var(--transition-speed);
+        }
+
+        .btn-submit:hover {
+            opacity: 0.95;
+            box-shadow: 0 12px 25px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* Report & Results Panel */
+        .results-section {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 2rem;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .result-card.approved {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--accent-primary);
+            color: #d1fae5;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+        }
+
+        .result-card.rejected {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--accent-danger);
+            color: #fee2e2;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.15);
+        }
+
+        .result-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .result-card p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* Grid Metrics */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .metrics-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-box {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .metric-box-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-box-val {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 2rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-track {
+            height: 10px;
+            background: var(--input-bg);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 5px;
+            transition: width 0.8s cubic-bezier(0.1, 0.8, 0.25, 1);
+        }
+
+        /* Underwriting Analysis Checklist */
+        .checklist-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent-secondary);
+        }
+
+        .checklist-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .checklist-item {
+            background: rgba(15, 23, 42, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.95rem;
+        }
+
+        /* TAB 2: Model Insights Analytics CSS */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 850px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .analytics-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .analytics-card h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .img-chart {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: transform var(--transition-speed);
+        }
+
+        .img-chart:hover {
+            transform: scale(1.02);
+        }
+
+        /* Metrics Table Styles */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            margin-bottom: 1rem;
+        }
+
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .metrics-table th {
+            background-color: rgba(15, 23, 42, 0.8);
+            color: var(--accent-secondary);
+            font-weight: 600;
+            padding: 0.8rem 1rem;
+            border-bottom: 2px solid var(--card-border);
+        }
+
+        .metrics-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--card-border);
+            color: var(--text-main);
+        }
+
+        .metrics-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Highlighting best performance cells */
+        .highlight-best {
+            color: var(--accent-primary) !important;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Dashboard Header -->
+        <header class="hero-banner">
+            <h1 class="hero-title">Credit Scoring Decision Engine</h1>
+            <div class="hero-subtitle">Evaluate applicant risk profiles and creditworthiness dynamically using optimized predictive analytics.</div>
+        </header>
+
+        <!-- Main Body split -->
+        <div class="workspace">
+            <!-- Left Sidebar -->
+            <aside class="sidebar">
+                <div style="text-align: center; margin-bottom: 1rem;">
+                    <h2 class="sidebar-title">CREDIT INTEL</h2>
+                    <p class="sidebar-subtitle">Underwriting AI Assistant</p>
+                </div>
+                
+                <div class="divider"></div>
+
+                <div class="sidebar-card">
+                    <h4>💳 Classifier Details</h4>
+                    <ul>
+                        <li><span>Algorithm</span> <span>Logistic Regression</span></li>
+                        <li><span>F1-Score</span> <span>83.79%</span></li>
+                        <li><span>ROC-AUC</span> <span>0.9814</span></li>
+                        <li><span>Test Accuracy</span> <span>94.70%</span></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-card">
+                    <h4>🔍 Risk Categorization</h4>
+                    <ul style="font-size: 0.82rem;">
+                        <li style="margin-bottom: 0.4rem;"><span>Prob ≥ 75%</span> <span style="color: var(--accent-primary);">Low Risk</span></li>
+                        <li style="margin-bottom: 0.4rem;"><span>Prob 50-75%</span> <span style="color: var(--accent-secondary);">Medium Risk</span></li>
+                        <li style="margin-bottom: 0.4rem;"><span>Prob 30-50%</span> <span style="color: var(--accent-warning);">High Risk</span></li>
+                        <li style="margin-bottom: 0.4rem;"><span>Prob &lt; 30%</span> <span style="color: var(--accent-danger);">Critical Risk</span></li>
+                    </ul>
+                </div>
+
+                <div class="divider"></div>
+                <caption class="sidebar-caption">Powered by Scikit-Learn | Antigravity AI Project</caption>
+            </aside>
+
+            <!-- Main Panel -->
+            <main>
+                <!-- Navigation Tabs -->
+                <nav class="tabs-header">
+                    <button class="tab-btn active" id="tab-application-btn" onclick="switchTab('application')">📝 New Credit Application</button>
+                    <button class="tab-btn" id="tab-analytics-btn" onclick="switchTab('analytics')">📊 Model Insights & Analytics</button>
+                </nav>
+
+                <!-- TAB 1: New Credit Application Form -->
+                <section class="tab-content active" id="tab-application">
+                    <div class="form-card">
+                        <form id="applicant-form" onsubmit="submitForm(event)">
+                            <div class="form-grid">
+                                <!-- Personal Demographics Column -->
+                                <div>
+                                    <h3 class="form-section-title">👤 Personal Demographics</h3>
+                                    <div class="form-grid" style="grid-template-columns: 1fr; gap: 1rem;">
+                                        <div class="form-group">
+                                            <label for="input-age">Age (Years)</label>
+                                            <input type="number" id="input-age" value="34" min="18" max="100" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-education">Education Level</label>
+                                            <select id="input-education">
+                                                <option value="High School">High School</option>
+                                                <option value="Bachelor" selected>Bachelor</option>
+                                                <option value="Master">Master</option>
+                                                <option value="PhD">PhD</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-marital">Marital Status</label>
+                                            <select id="input-marital">
+                                                <option value="Single">Single</option>
+                                                <option value="Married" selected>Married</option>
+                                                <option value="Divorced">Divorced</option>
+                                                <option value="Widowed">Widowed</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-dependents">Number of Dependents</label>
+                                            <input type="number" id="input-dependents" value="2" min="0" max="10" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Employment & Background Column -->
+                                <div>
+                                    <h3 class="form-section-title">💼 Employment & Background</h3>
+                                    <div class="form-grid" style="grid-template-columns: 1fr; gap: 1rem;">
+                                        <div class="form-group">
+                                            <label for="input-employment">Employment Status</label>
+                                            <select id="input-employment">
+                                                <option value="Employed" selected>Employed</option>
+                                                <option value="Self-Employed">Self-Employed</option>
+                                                <option value="Unemployed">Unemployed</option>
+                                                <option value="Retired">Retired</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-experience">Experience (Years)</label>
+                                            <input type="number" id="input-experience" value="8" min="0" max="60" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-card">Has Active Credit Card?</label>
+                                            <select id="input-card">
+                                                <option value="Yes" selected>Yes</option>
+                                                <option value="No">No</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-delinquency">Delinquency History</label>
+                                            <select id="input-delinquency">
+                                                <option value="No Delinquency" selected>No Delinquency</option>
+                                                <option value="Past Delinquent">Past Delinquent</option>
+                                                <option value="Frequent Delinquent">Frequent Delinquent</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Financials & Request Column -->
+                                <div>
+                                    <h3 class="form-section-title">💰 Financials & Loan</h3>
+                                    <div class="form-grid" style="grid-template-columns: 1fr; gap: 1rem;">
+                                        <div class="form-group">
+                                            <label for="input-income">Annual Income ($)</label>
+                                            <input type="number" id="input-income" value="72000" min="5000" max="500000" step="1000" required>
+                                        </div>
+                                        <div class="form-group slider-container">
+                                            <div class="slider-header">
+                                                <label for="input-credit">FICO / Credit Score</label>
+                                                <span class="slider-val" id="credit-val">710</span>
+                                            </div>
+                                            <input type="range" id="input-credit" min="300" max="850" value="710" oninput="updateSliderVal('credit', this.value)">
+                                        </div>
+                                        <div class="form-group slider-container">
+                                            <div class="slider-header">
+                                                <label for="input-dti">Debt-to-Income (DTI) Ratio</label>
+                                                <span class="slider-val" id="dti-val">0.28</span>
+                                            </div>
+                                            <input type="range" id="input-dti" min="0.0" max="1.0" step="0.01" value="0.28" oninput="updateSliderVal('dti', this.value)">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-loan">Requested Loan Amount ($)</label>
+                                            <input type="number" id="input-loan" value="120000" min="1000" max="1000000" step="5000" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="input-home">Home Ownership Status</label>
+                                            <select id="input-home">
+                                                <option value="Own">Own</option>
+                                                <option value="Mortgage" selected>Mortgage</option>
+                                                <option value="Rent">Rent</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-submit-container">
+                                <button type="submit" class="btn-submit" id="btn-analyze">Analyze Creditworthiness</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Prediction Results Dashboard -->
+                    <section class="results-section" id="results-panel">
+                        <h3 class="form-section-title">📊 Decision & Risk Assessment Report</h3>
+                        
+                        <!-- Decision Outcome Card -->
+                        <div class="result-card" id="verdict-card">
+                            <h3 id="verdict-title">APPLICATION APPROVED</h3>
+                            <p id="verdict-desc">Applicant meets standard underwriting criteria.</p>
+                        </div>
+
+                        <!-- Metric Score Cards -->
+                        <div class="metrics-row">
+                            <div class="metric-box">
+                                <div class="metric-box-label">Decision Confidence</div>
+                                <div class="metric-box-val" id="metric-confidence">0.0%</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-box-label">Assessed Risk Profile</div>
+                                <div class="metric-box-val" id="metric-risk">Low Risk</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-box-label">Predictive Engine</div>
+                                <div class="metric-box-val" id="metric-engine">Logistic Regression</div>
+                            </div>
+                        </div>
+
+                        <!-- Progress indicator -->
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>Approval Likelihood Bar</span>
+                                <span id="progress-percentage">0%</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-bar" id="decision-progress"></div>
+                            </div>
+                        </div>
+
+                        <!-- Underwriting Checklist -->
+                        <div>
+                            <h4 class="checklist-title">🔍 Underwriting Factor Analysis</h4>
+                            <ul class="checklist-list" id="checklist-results">
+                                <!-- Loaded dynamically -->
+                            </ul>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- TAB 2: Model Insights & Analytics View -->
+                <section class="tab-content" id="tab-analytics">
+                    <div class="analytics-card" style="margin-bottom: 2rem;">
+                        <h3>Model Comparison Metrics</h3>
+                        <div class="table-responsive">
+                            <table class="metrics-table" id="metrics-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Classifier Model</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                        <th>ROC-AUC</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="metrics-table-body">
+                                    <!-- Populated dynamically via fetch -->
+                                    <tr>
+                                        <td colspan="6" style="text-align: center; color: var(--text-muted);">Loading comparison metrics...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Performance Plots Layout -->
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h3>ROC Curve Comparison</h3>
+                            <img src="/reports/figures/roc_curve.png" alt="ROC Curve Comparison" class="img-chart" onerror="this.src='https://placehold.co/600x400?text=Run+pipeline+to+generate+charts'">
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Correlation Matrix</h3>
+                            <img src="/reports/figures/correlation_heatmap.png" alt="Feature Correlation Matrix" class="img-chart" onerror="this.src='https://placehold.co/600x400?text=Run+pipeline+to+generate+charts'">
+                        </div>
+                        <div class="analytics-card">
+                            <h3>FICO Score & Income Distributions</h3>
+                            <img src="/reports/figures/feature_distributions.png" alt="Numerical Distributions Profile" class="img-chart" onerror="this.src='https://placehold.co/600x400?text=Run+pipeline+to+generate+charts'">
+                        </div>
+                        <div class="analytics-card">
+                            <h3>Categorical Impact</h3>
+                            <img src="/reports/figures/categorical_impact.png" alt="Categorical Impact Comparison" class="img-chart" onerror="this.src='https://placehold.co/600x400?text=Run+pipeline+to+generate+charts'">
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripting logic for SPA functionality -->
+    <script>
+        // Update slider value display
+        function updateSliderVal(sliderId, value) {
+            const valSpan = document.getElementById(`${sliderId}-val`);
+            if (valSpan) {
+                valSpan.textContent = value;
+            }
+        }
+
+        // Switch between tabs
+        function switchTab(tabName) {
+            // Remove active classes
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Set active
+            if (tabName === 'application') {
+                document.getElementById('tab-application-btn').classList.add('active');
+                document.getElementById('tab-application').classList.add('active');
+            } else if (tabName === 'analytics') {
+                document.getElementById('tab-analytics-btn').classList.add('active');
+                document.getElementById('tab-analytics').classList.add('active');
+                loadMetrics(); // Fetch comparisons on visit
+            }
+        }
+
+        // Fetch metrics comparison dataset
+        async function loadMetrics() {
+            const tbody = document.getElementById('metrics-table-body');
+            try {
+                const response = await fetch('/api/metrics');
+                if (!response.ok) throw new Error('Metrics not found');
+                const data = await response.json();
+                
+                tbody.innerHTML = '';
+                
+                // Track max metrics to add visual highlights
+                let maxAcc = 0, maxPre = 0, maxRec = 0, maxF1 = 0, maxAuc = 0;
+                data.forEach(row => {
+                    maxAcc = Math.max(maxAcc, row.Accuracy || 0);
+                    maxPre = Math.max(maxPre, row.Precision || 0);
+                    maxRec = Math.max(maxRec, row.Recall || 0);
+                    maxF1 = Math.max(maxF1, row['F1-Score'] || 0);
+                    maxAuc = Math.max(maxAuc, row['ROC-AUC'] || 0);
+                });
+
+                data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    
+                    // Helper to generate TD HTML with optional highlight
+                    const getTd = (val, max) => {
+                        const num = parseFloat(val);
+                        const isBest = num === max;
+                        return `<td class="${isBest ? 'highlight-best' : ''}">${num.toFixed(4)}</td>`;
+                    };
+
+                    tr.innerHTML = `
+                        <td style="font-weight: 600;">${row['Classifier Model'] || row['model'] || 'Unknown'}</td>
+                        ${getTd(row.Accuracy, maxAcc)}
+                        ${getTd(row.Precision, maxPre)}
+                        ${getTd(row.Recall, maxRec)}
+                        ${getTd(row['F1-Score'], maxF1)}
+                        ${getTd(row['ROC-AUC'], maxAuc)}
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--accent-danger);">
+                            Failed to load metrics. Ensure you have run the training pipeline first.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Handle Form Submission and query API
+        async function submitForm(event) {
+            event.preventDefault();
+            
+            const btn = document.getElementById('btn-analyze');
+            const resultsPanel = document.getElementById('results-panel');
+            
+            btn.disabled = true;
+            btn.textContent = 'Processing Application...';
+
+            const payload = {
+                Age: parseInt(document.getElementById('input-age').value),
+                Education: document.getElementById('input-education').value,
+                MaritalStatus: document.getElementById('input-marital').value,
+                NumberOfDependents: parseInt(document.getElementById('input-dependents').value),
+                EmploymentStatus: document.getElementById('input-employment').value,
+                ExperienceYears: parseInt(document.getElementById('input-experience').value),
+                HasCreditCard: document.getElementById('input-card').value === 'Yes' ? 1 : 0,
+                DelinquencyHistory: document.getElementById('input-delinquency').value,
+                AnnualIncome: parseFloat(document.getElementById('input-income').value),
+                CreditScore: parseInt(document.getElementById('input-credit').value),
+                DebtToIncomeRatio: parseFloat(document.getElementById('input-dti').value),
+                LoanAmount: parseFloat(document.getElementById('input-loan').value),
+                HomeOwnership: document.getElementById('input-home').value
+            };
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errBody = await response.json();
+                    throw new Error(errBody.error || 'Prediction request failed');
+                }
+
+                const result = await response.json();
+
+                // Format Decision Outcome Card
+                const verdictCard = document.getElementById('verdict-card');
+                const verdictTitle = document.getElementById('verdict-title');
+                const verdictDesc = document.getElementById('verdict-desc');
+
+                if (result.Verdict === 'Approved') {
+                    verdictCard.className = 'result-card approved';
+                    verdictTitle.textContent = '✅ APPLICATION APPROVED';
+                    verdictDesc.textContent = 'Applicant profile falls within low-risk limits. Proceed to loan underwriting.';
+                } else {
+                    verdictCard.className = 'result-card rejected';
+                    verdictTitle.textContent = '❌ APPLICATION REJECTED';
+                    verdictDesc.textContent = 'Applicant fails to meet standard creditworthiness criteria due to elevated risk parameters.';
+                }
+
+                // Update metrics values
+                document.getElementById('metric-confidence').textContent = `${(result.ApprovalProbability * 100).toFixed(2)}%`;
+                
+                // Clean risk level description
+                const RiskName = result.RiskLevel
+                    .replace(' (Approved)', '')
+                    .replace(' (Approved with caution)', '')
+                    .replace(' (Rejected)', '');
+                document.getElementById('metric-risk').textContent = RiskName;
+                document.getElementById('metric-engine').textContent = result.ModelUsed;
+
+                // Adjust confidence progress bar
+                const progressBar = document.getElementById('decision-progress');
+                const progressPercentage = document.getElementById('progress-percentage');
+                
+                const percentageVal = Math.round(result.ApprovalProbability * 100);
+                progressBar.style.width = `${percentageVal}%`;
+                progressPercentage.textContent = `${percentageVal}%`;
+
+                // Render Underwriting Analysis checklist
+                const checklistUl = document.getElementById('checklist-results');
+                checklistUl.innerHTML = '';
+
+                if (result.AnalysisPoints && result.AnalysisPoints.length > 0) {
+                    result.AnalysisPoints.forEach(point => {
+                        const li = document.createElement('li');
+                        li.className = 'checklist-item';
+                        li.innerHTML = point;
+                        checklistUl.appendChild(li);
+                    });
+                } else {
+                    checklistUl.innerHTML = '<li class="checklist-item" style="color: var(--text-muted);">No key risk alerts triggered.</li>';
+                }
+
+                // Smooth scroll & show results panel
+                resultsPanel.style.display = 'block';
+                resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (err) {
+                alert(`Error: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Analyze Creditworthiness';
+            }
+        }
+    </script>
+</body>
+</html>
